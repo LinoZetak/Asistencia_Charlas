@@ -112,6 +112,11 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
         appBar: AppBar(
           title: const Text('Gestión de charlas'),
           actions: [
+            IconButton(
+              tooltip: 'Buscar estudiante',
+              icon: const Icon(Icons.person_search_outlined),
+              onPressed: () => context.push('/admin/estudiantes'),
+            ),
             const _CampanaPorRevisar(),
             PopupMenuButton<bool>(
               tooltip: 'Carga masiva CSV',

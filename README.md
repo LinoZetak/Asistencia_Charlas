@@ -21,6 +21,7 @@ Aplicación móvil en Flutter (Android/iOS) para registrar la asistencia de los 
 | Reporte de asistentes y **validación de comprobantes** (ver foto/PDF, validar o rechazar **indicando el motivo**) | Detalle → *Asistentes y comprobantes* |
 | **Exportar reporte** de asistentes a CSV (se abre en Excel) | *Asistentes* → ícono ⬇️ |
 | Bandeja **Por revisar**: todos los comprobantes pendientes de todas las charlas, con contador que se actualiza en tiempo real | Ícono 🔔 de la barra superior |
+| **Buscar estudiante** por código o nombre (sin importar tildes) y ver su **ficha**: horas validadas y estado en cada charla del ciclo (asistió, en revisión, rechazado, no asistió, próxima) | Ícono 👤🔍 de la barra superior |
 | **Aviso de feriados**: al crear, editar o importar una charla en un feriado nacional (p. ej. 8 de diciembre) se muestra una advertencia | Formulario · resultado de la importación · detalle |
 
 ### Estudiante
@@ -64,6 +65,8 @@ lib/
     ├── charlas/     ├── domain/       entidades, repositorios (contratos), casos de uso
     ├── asistencia/  │   data/         modelos, datasources (local SQLite / remoto REST / CSV), repos impl
     │                ┘   presentation/ providers (Riverpod), páginas, widgets
+    ├── estudiantes/          # Buscador y ficha del estudiante (admin)
+    ├── feriados/             # API externa Nager.Date
     ├── sync/                 # SyncController (cola offline)
     └── home/                 # Pantallas principales por rol
 ```

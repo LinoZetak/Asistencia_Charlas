@@ -12,6 +12,8 @@ import '../../features/auth/presentation/pages/registro_page.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../features/charlas/presentation/pages/charla_detalle_page.dart';
 import '../../features/charlas/presentation/pages/charla_form_page.dart';
+import '../../features/estudiantes/presentation/pages/buscar_estudiante_page.dart';
+import '../../features/estudiantes/presentation/pages/ficha_estudiante_page.dart';
 import '../../features/home/admin_home_page.dart';
 import '../../features/home/estudiante_home_page.dart';
 
@@ -48,9 +50,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/estudiante',
         builder: (_, _) => const EstudianteHomePage(),
-        routes: [
-          GoRoute(path: 'escanear', builder: (_, _) => const EscanearQrPage()),
-        ],
+        routes: [GoRoute(path: 'escanear', builder: (_, _) => const EscanearQrPage())],
       ),
       GoRoute(
         path: '/charla/:id',
@@ -68,6 +68,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: 'charla/nueva', builder: (_, _) => const CharlaFormPage()),
           GoRoute(path: 'revisar', builder: (_, _) => const PorRevisarPage()),
+          GoRoute(
+            path: 'estudiantes',
+            builder: (_, _) => const BuscarEstudiantePage(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, s) => FichaEstudiantePage(estudianteId: s.pathParameters['id']!),
+              ),
+            ],
+          ),
           GoRoute(
             path: 'charla/:id/editar',
             builder: (_, s) => CharlaFormPage(charlaId: s.pathParameters['id']),
@@ -90,6 +100,5 @@ class _SplashPage extends StatelessWidget {
   const _SplashPage();
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
