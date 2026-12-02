@@ -30,10 +30,13 @@ class AuthLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CircleAvatar(
-                    radius: 36,
-                    backgroundColor: tema.colorScheme.primaryContainer,
-                    child: Icon(Icons.qr_code_2, size: 40, color: tema.colorScheme.onPrimaryContainer),
+                  Center(
+                    child: Image.asset(
+                      'assets/branding/logo.png',
+                      width: 88,
+                      height: 88,
+                      semanticLabel: 'Logo de Asistencia UNSAAC',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(titulo, textAlign: TextAlign.center, style: tema.textTheme.headlineSmall),
