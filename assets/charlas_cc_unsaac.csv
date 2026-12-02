@@ -1,0 +1,19 @@
+id,titulo,ponente,area,fecha,hora_inicio,duracion_horas,lugar,descripcion
+CC-001,Introducción a los Modelos de Lenguaje Grandes,Dr. Ricardo Quispe Mamani,Inteligencia Artificial,2026-11-20,10:00,2,Paraninfo Universitario,Fundamentos de transformers y su aplicación en asistentes conversacionales.
+CC-002,Arquitectura Limpia en Aplicaciones Móviles,Mg. Carla Huamán Ttito,Ingeniería de Software,2026-11-27,16:00,2,Auditorio de Ingeniería Informática,Separación por capas y principios SOLID aplicados a Flutter.
+CC-003,Ethical Hacking: Primeros Pasos,Ing. Javier Condori Puma,Ciberseguridad,2026-12-03,09:00,3,Laboratorio 301 - Pabellón de Ingeniería,Reconocimiento y escaneo de vulnerabilidades en entornos controlados.
+CC-004,Renderizado en Tiempo Real con Vulkan,Dr. Andrés Villena Paucar,Computación Gráfica,2026-12-05,15:00,2,Auditorio de Ingeniería Informática,Pipeline gráfico moderno y sombreadores en GPU.
+CC-005,Visión por Computadora para la Agricultura Andina,Dra. Lucía Ccahuana Rojas,Inteligencia Artificial,2026-12-09,11:00,2,Paraninfo Universitario,Detección de plagas en cultivos de papa nativa mediante redes convolucionales.
+CC-006,DevOps y Entrega Continua,Mg. Fernando Salas Huillca,Ingeniería de Software,2026-12-11,17:00,2,Auditorio de Ingeniería Informática,Pipelines de CI/CD con contenedores y pruebas automatizadas.
+CC-007,Criptografía Post-Cuántica,Dr. Miguel Ángel Tupayachi,Ciberseguridad,2026-12-15,10:00,2,Paraninfo Universitario,Algoritmos resistentes a computadoras cuánticas y su estandarización.
+CC-008,Procesamiento de Lenguaje Natural en Quechua,Dra. Rosa Mamani Ccori,Inteligencia Artificial,2026-12-17,16:00,3,Auditorio de Ingeniería Informática,Corpus y modelos para lenguas originarias del Perú.
+CC-009,Gemelos Digitales y Simulación 3D,Ing. Paolo Zúñiga Loayza,Computación Gráfica,2027-01-07,09:00,2,Laboratorio 302 - Pabellón de Ingeniería,Modelado 3D de patrimonio histórico del Cusco.
+CC-010,Pruebas Automatizadas en Flutter,Mg. Carla Huamán Ttito,Ingeniería de Software,2027-01-12,15:00,2,Laboratorio 301 - Pabellón de Ingeniería,Pruebas unitarias de widgets y de integración.
+CC-011,Respuesta a Incidentes de Seguridad,Ing. Javier Condori Puma,Ciberseguridad,2027-01-14,10:00,2,Auditorio de Ingeniería Informática,Gestión de incidentes y análisis forense básico.
+CC-012,Aprendizaje por Refuerzo,Dr. Ricardo Quispe Mamani,Inteligencia Artificial,2027-01-19,11:00,2,Paraninfo Universitario,Agentes que aprenden mediante recompensas: de los juegos a la robótica.
+CC-013,Microservicios con Arquitectura Hexagonal,Mg. Fernando Salas Huillca,Ingeniería de Software,2027-01-21,17:00,2,Auditorio de Ingeniería Informática,Diseño de dominios acotados y comunicación por eventos.
+CC-014,Ray Tracing y Realidad Virtual,Dr. Andrés Villena Paucar,Computación Gráfica,2027-01-26,15:00,3,Laboratorio 302 - Pabellón de Ingeniería,Iluminación global y experiencias inmersivas.
+CC-015,Computación en la Nube para Startups,Ing. Diana Quispe Huaman,Sistemas Distribuidos,2027-01-28,16:00,2,Paraninfo Universitario,Arquitecturas serverless y control de costos.
+CC-016,Blockchain más allá de las Criptomonedas,Ing. Diana Quispe Huaman,Sistemas Distribuidos,2027-02-02,10:00,2,Auditorio de Ingeniería Informática,Contratos inteligentes y trazabilidad en cadenas de suministro.
+CC-017,IA Responsable y Ética de Datos,Dra. Lucía Ccahuana Rojas,Inteligencia Artificial,2027-02-04,11:00,2,Paraninfo Universitario,Sesgos algorítmicos y regulación de la inteligencia artificial.
+CC-018,Seguridad en Aplicaciones Móviles,Ing. Javier Condori Puma,Ciberseguridad,2027-02-09,15:00,2,Laboratorio 301 - Pabellón de Ingeniería,OWASP Mobile Top 10 y almacenamiento seguro.
