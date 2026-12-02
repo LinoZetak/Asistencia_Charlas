@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/formatos.dart';
+import '../../../feriados/presentation/widgets/aviso_feriado.dart';
 import '../../domain/entities/charla.dart';
 import '../providers/charlas_providers.dart';
 
@@ -155,6 +156,10 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                   ),
                 ),
               ],
+            ),
+            AvisoFeriado(
+              fecha: _fecha,
+              mensaje: 'Verifica que el local esté disponible y que los estudiantes puedan asistir.',
             ),
             const SizedBox(height: 12),
             TextFormField(

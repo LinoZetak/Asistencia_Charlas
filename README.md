@@ -21,6 +21,7 @@ Aplicación móvil en Flutter (Android/iOS) para registrar la asistencia de los 
 | Reporte de asistentes y **validación de comprobantes** (ver foto/PDF, validar o rechazar **indicando el motivo**) | Detalle → *Asistentes y comprobantes* |
 | **Exportar reporte** de asistentes a CSV (se abre en Excel) | *Asistentes* → ícono ⬇️ |
 | Bandeja **Por revisar**: todos los comprobantes pendientes de todas las charlas, con contador que se actualiza en tiempo real | Ícono 🔔 de la barra superior |
+| **Aviso de feriados**: al crear, editar o importar una charla en un feriado nacional (p. ej. 8 de diciembre) se muestra una advertencia | Formulario · resultado de la importación · detalle |
 
 ### Estudiante
 | Función | Dónde |
@@ -79,6 +80,11 @@ lib/
 - **Funciones RPC**: `registrar_asistencia_qr` (valida la firma HMAC y la vigencia) y `registrar_asistencia_comprobante`.
 - **Realtime**: la tabla `asistencias` está en la publicación `supabase_realtime`; el contador 🔔 del admin se actualiza al instante cuando llega un comprobante (respetando RLS).
 
+### API externa: Nager.Date (feriados del Perú)
+- `GET https://date.nager.at/api/v3/PublicHolidays/{año}/PE` devuelve JSON. Es pública y no necesita clave.
+- Se consume con el paquete `http` en `features/feriados/data/datasources/feriado_remote_datasource.dart` y se mapea con `FeriadoModel.fromJson`. Se descartan los feriados regionales (`global: false`).
+- La lista de cada año se guarda en SQLite (tabla `meta`), así que se descarga una sola vez y también funciona sin Internet. Si no hay red ni caché, simplemente no se muestra el aviso.
+
 ### Seguridad del QR
 ```
 QR = {"app":"asis-unsaac", "c": charlaId, "t": ventana, "h": HMAC_SHA256(secret, "charlaId|ventana")}
@@ -104,6 +110,7 @@ El secreto nunca llega al teléfono del estudiante. Una foto del QR compartida p
 | `crypto` | HMAC-SHA256 |
 | `image_picker`, `file_picker` | Foto o PDF de comprobante; importar CSV |
 | `url_launcher` | Abrir comprobantes PDF |
+| `http` | Consumo de la API REST de feriados (Nager.Date) |
 | `pdf` | Certificados de participación |
 | `flutter_launcher_icons` (dev) | Ícono de la app en Android, iOS y web |
 | `intl`, `flutter_localizations` | Fechas y textos en español |
@@ -141,7 +148,7 @@ flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SU
 ```bash
 flutter pub get
 flutter run              # con el teléfono conectado por USB
-flutter test             # pruebas unitarias (CSV, QR, filtros)
+flutter test             # pruebas unitarias (CSV, QR, feriados, certificado, Realtime)
 flutter build apk        # genera build/app/outputs/flutter-apk/app-release.apk
 ```
 

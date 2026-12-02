@@ -2,9 +2,17 @@ import '../entities/charla.dart';
 
 /// Resultado de importar un CSV.
 class ResultadoImportacion {
-  const ResultadoImportacion({required this.importadas, required this.errores, required this.enServidor});
+  const ResultadoImportacion({
+    required this.importadas,
+    required this.errores,
+    required this.enServidor,
+    this.charlas = const [],
+  });
 
   final int importadas;
+
+  /// Charlas importadas correctamente.
+  final List<Charla> charlas;
 
   /// Mensajes de filas que no se pudieron leer (p. ej. "Fila 4: fecha inválida").
   final List<String> errores;

@@ -8,6 +8,7 @@ import '../../../asistencia/domain/entities/asistencia.dart';
 import '../../../asistencia/presentation/providers/asistencia_providers.dart';
 import '../../../asistencia/presentation/widgets/estado_asistencia_chip.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../feriados/presentation/widgets/aviso_feriado.dart';
 import '../../domain/entities/charla.dart';
 import '../providers/charlas_providers.dart';
 
@@ -55,6 +56,7 @@ class CharlaDetallePage extends ConsumerWidget {
           const SizedBox(height: 16),
           _Fila(Icons.person_outline, 'Ponente', charla.ponente),
           _Fila(Icons.event, 'Fecha', formatoFecha(charla.fecha)),
+          AvisoFeriado(fecha: charla.fecha),
           _Fila(Icons.schedule, 'Horario',
               '${charla.horaInicio} – ${formatoHoraFin(charla)} (${formatoHoras(charla.duracionHoras)})'),
           _Fila(Icons.place_outlined, 'Lugar', charla.lugar),

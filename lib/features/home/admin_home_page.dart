@@ -6,9 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../core/utils/formatos.dart';
 import '../../core/widgets/estado_conexion_banner.dart';
 import '../asistencia/presentation/providers/asistencia_providers.dart';
+import '../charlas/domain/entities/charla.dart';
 import '../charlas/domain/repositories/charla_repository.dart';
+import '../feriados/domain/repositories/feriado_repository.dart';
+import '../feriados/presentation/providers/feriados_providers.dart';
 import '../charlas/presentation/providers/charlas_providers.dart';
 import '../charlas/presentation/widgets/catalogo_view.dart';
 import '../sync/sync_controller.dart';
@@ -41,7 +45,8 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
     setState(() => _importando = true);
     try {
       final r = await ref.read(charlasProvider.notifier).importarCsv(contenido);
-      if (mounted) await _mostrarResultado(r);
+      final enFeriado = await _charlasEnFeriado(r.charlas);
+      if (mounted) await _mostrarResultado(r, enFeriado);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensajeDeError(e))));
@@ -51,7 +56,20 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
     }
   }
 
-  Future<void> _mostrarResultado(ResultadoImportacion r) => showDialog<void>(
+  /// Consulta la API de feriados para las charlas importadas ("CC-301 → Navidad").
+  Future<List<String>> _charlasEnFeriado(List<Charla> charlas) async {
+    final avisos = <String>[];
+    for (final anio in {for (final c in charlas) c.fecha.year}) {
+      final feriados = await ref.read(feriadosDelAnioProvider(anio).future);
+      for (final c in charlas.where((c) => c.fecha.year == anio)) {
+        final f = feriadoEn(feriados, c.fecha);
+        if (f != null) avisos.add('${c.id} (${formatoFechaCorta(c.fecha)}): ${f.nombre}');
+      }
+    }
+    return avisos;
+  }
+
+  Future<void> _mostrarResultado(ResultadoImportacion r, List<String> enFeriado) => showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: Icon(r.importadas > 0 ? Icons.check_circle_outline : Icons.error_outline),
@@ -63,15 +81,22 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
           children: [
             if (r.importadas > 0)
               Text(
-                r.enServidor ? 'Guardadas en el servidor y en el dispositivo.' : 'Guardadas solo en el dispositivo (sin conexión). Vuelve a importar cuando tengas Internet.',
+                r.enServidor
+                    ? 'Guardadas en el servidor y en el dispositivo.'
+                    : 'Guardadas solo en el dispositivo (sin conexión). Vuelve a importar cuando tengas Internet.',
               ),
             if (r.errores.isNotEmpty) ...[
               const SizedBox(height: 12),
+              Text('Filas con errores (${r.errores.length}):', style: const TextStyle(fontWeight: FontWeight.bold)),
+              for (final e in r.errores) Text('• $e'),
+            ],
+            if (enFeriado.isNotEmpty) ...[
+              const SizedBox(height: 12),
               Text(
-                'Filas con errores (${r.errores.length}):',
+                'Programadas en feriado nacional (${enFeriado.length}):',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              for (final e in r.errores) Text('• $e'),
+              for (final f in enFeriado) Text('• $f'),
             ],
           ],
         ),
@@ -98,10 +123,7 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
               itemBuilder: (_) => const [
                 PopupMenuItem(
                   value: true,
-                  child: ListTile(
-                    leading: Icon(Icons.folder_open),
-                    title: Text('Importar CSV desde archivo'),
-                  ),
+                  child: ListTile(leading: Icon(Icons.folder_open), title: Text('Importar CSV desde archivo')),
                 ),
                 PopupMenuItem(
                   value: false,

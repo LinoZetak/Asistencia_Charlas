@@ -50,6 +50,7 @@ class CharlaRepositoryImpl implements CharlaRepository {
       importadas: parseado.charlas.length,
       errores: parseado.errores,
       enServidor: enServidor,
+      charlas: parseado.charlas,
     );
   }
 
