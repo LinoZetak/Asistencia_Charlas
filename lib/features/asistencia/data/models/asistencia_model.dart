@@ -13,6 +13,7 @@ class AsistenciaModel extends Asistencia {
     super.comprobanteLocal,
     super.comprobantePath,
     super.errorSync,
+    super.motivoRechazo,
   });
 
   factory AsistenciaModel.desdeEntidad(Asistencia a) => AsistenciaModel(
@@ -27,6 +28,7 @@ class AsistenciaModel extends Asistencia {
     comprobanteLocal: a.comprobanteLocal,
     comprobantePath: a.comprobantePath,
     errorSync: a.errorSync,
+    motivoRechazo: a.motivoRechazo,
   );
 
   /// Fila de SQLite.
@@ -42,6 +44,7 @@ class AsistenciaModel extends Asistencia {
     comprobanteLocal: m['comprobante_local'] as String?,
     comprobantePath: m['comprobante_path'] as String?,
     errorSync: m['error_sync'] as String?,
+    motivoRechazo: m['motivo_rechazo'] as String?,
   );
 
   /// Fila de Supabase (ya sincronizada).
@@ -54,6 +57,7 @@ class AsistenciaModel extends Asistencia {
     registradoEn: DateTime.parse(m['registrado_en'] as String),
     syncStatus: SyncStatus.sincronizado,
     comprobantePath: m['comprobante_path'] as String?,
+    motivoRechazo: m['motivo_rechazo'] as String?,
   );
 
   Map<String, dynamic> toLocal() => {
@@ -68,5 +72,6 @@ class AsistenciaModel extends Asistencia {
     'comprobante_local': comprobanteLocal,
     'comprobante_path': comprobantePath,
     'error_sync': errorSync,
+    'motivo_rechazo': motivoRechazo,
   };
 }

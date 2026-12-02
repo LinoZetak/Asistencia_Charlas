@@ -139,8 +139,13 @@ final cambiosAsistenciasProvider = StreamProvider.autoDispose<int>((ref) {
 });
 
 /// Valida o rechaza una asistencia y refresca las vistas del admin.
-Future<void> cambiarEstadoAsistencia(WidgetRef ref, Asistencia a, EstadoAsistencia estado) async {
-  await ref.read(asistenciaRepositoryProvider).cambiarEstado(a.id, estado);
+Future<void> cambiarEstadoAsistencia(
+  WidgetRef ref,
+  Asistencia a,
+  EstadoAsistencia estado, {
+  String? motivo,
+}) async {
+  await ref.read(asistenciaRepositoryProvider).cambiarEstado(a.id, estado, motivo: motivo);
   ref.invalidate(asistentesDeCharlaProvider(a.charlaId));
   ref.invalidate(comprobantesPorRevisarProvider);
 }

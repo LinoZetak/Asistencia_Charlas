@@ -118,8 +118,8 @@ class AsistenciaRepositoryImpl implements AsistenciaRepository {
   Stream<void> cambiosEnAsistencias() => _remoto.cambios();
 
   @override
-  Future<void> cambiarEstado(String asistenciaId, EstadoAsistencia estado) =>
-      _remoto.cambiarEstado(asistenciaId, estado);
+  Future<void> cambiarEstado(String asistenciaId, EstadoAsistencia estado, {String? motivo}) =>
+      _remoto.cambiarEstado(asistenciaId, estado, motivo: motivo);
 
   @override
   Future<String> urlComprobante(String path) => _remoto.urlFirmada(path);

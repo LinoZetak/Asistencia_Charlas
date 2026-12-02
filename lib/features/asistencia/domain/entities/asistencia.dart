@@ -19,6 +19,7 @@ class Asistencia {
     this.comprobanteLocal,
     this.comprobantePath,
     this.errorSync,
+    this.motivoRechazo,
   });
 
   final String id;
@@ -40,6 +41,9 @@ class Asistencia {
 
   final String? errorSync;
 
+  /// Explicación del administrador cuando rechaza un comprobante.
+  final String? motivoRechazo;
+
   Asistencia copyWith({
     EstadoAsistencia? estado,
     SyncStatus? syncStatus,
@@ -57,6 +61,7 @@ class Asistencia {
     comprobanteLocal: comprobanteLocal,
     comprobantePath: comprobantePath ?? this.comprobantePath,
     errorSync: errorSync != null ? errorSync() : this.errorSync,
+    motivoRechazo: motivoRechazo,
   );
 }
 

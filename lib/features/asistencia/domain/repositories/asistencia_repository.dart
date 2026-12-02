@@ -39,7 +39,8 @@ abstract interface class AsistenciaRepository {
   /// Avisa en tiempo real cuando se registra o cambia alguna asistencia.
   Stream<void> cambiosEnAsistencias();
 
-  Future<void> cambiarEstado(String asistenciaId, EstadoAsistencia estado);
+  /// [motivo] solo se guarda al rechazar; al validar se borra.
+  Future<void> cambiarEstado(String asistenciaId, EstadoAsistencia estado, {String? motivo});
 
   /// URL temporal (1 h) para ver un comprobante privado.
   Future<String> urlComprobante(String path);

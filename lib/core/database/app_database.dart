@@ -10,7 +10,7 @@ class AppDatabase {
   final Database db;
 
   static const _nombre = 'asistencia_charlas.db';
-  static const _version = 1;
+  static const _version = 2;
 
   static const tablaCharlas = 'charlas';
   static const tablaAsistencias = 'asistencias';
@@ -25,7 +25,7 @@ class AppDatabase {
     } else {
       ruta = p.join(await getDatabasesPath(), _nombre);
     }
-    final db = await openDatabase(ruta, version: _version, onCreate: _crear);
+    final db = await openDatabase(ruta, version: _version, onCreate: _crear, onUpgrade: _migrar);
     return AppDatabase._(db);
   }
 
@@ -57,12 +57,20 @@ class AppDatabase {
         registrado_en TEXT NOT NULL,
         sync_status TEXT NOT NULL,
         error_sync TEXT,
+        motivo_rechazo TEXT,
         UNIQUE (charla_id, estudiante_id)
       )
     ''');
     await db.execute(
       'CREATE TABLE $tablaMeta (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)',
     );
+  }
+
+  /// Migraciones para dispositivos que ya tenían una versión anterior de la base.
+  static Future<void> _migrar(Database db, int anterior, int nueva) async {
+    if (anterior < 2) {
+      await db.execute('ALTER TABLE $tablaAsistencias ADD COLUMN motivo_rechazo TEXT');
+    }
   }
 
   Future<String?> leerMeta(String clave) async {

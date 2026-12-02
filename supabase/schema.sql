@@ -111,6 +111,9 @@ create table if not exists public.asistencias (
   unique (charla_id, estudiante_id)
 );
 
+-- Motivo que escribe el administrador al rechazar un comprobante (lo ve el estudiante).
+alter table public.asistencias add column if not exists motivo_rechazo text;
+
 -- Registro por QR: la firma HMAC se valida AQUÍ, en el servidor.
 -- Así el móvil puede guardar el escaneo sin Internet y validarlo después.
 create or replace function public.registrar_asistencia_qr(
@@ -164,7 +167,7 @@ begin
   insert into public.asistencias (id, charla_id, estudiante_id, metodo, estado, registrado_en)
   values (p_id, p_charla_id, auth.uid(), 'qr', 'validado', p_registrado_en)
   on conflict (charla_id, estudiante_id) do update
-    set id = excluded.id, metodo = 'qr', estado = 'validado', comprobante_path = null,
+    set id = excluded.id, metodo = 'qr', estado = 'validado', comprobante_path = null, motivo_rechazo = null,
         registrado_en = excluded.registrado_en, sincronizado_en = now()
     where asistencias.estado = 'rechazado'
   returning * into v_row;
@@ -207,7 +210,7 @@ begin
   insert into public.asistencias (id, charla_id, estudiante_id, metodo, estado, comprobante_path, registrado_en)
   values (p_id, p_charla_id, auth.uid(), 'comprobante', 'pendiente', p_comprobante_path, p_registrado_en)
   on conflict (charla_id, estudiante_id) do update
-    set id = excluded.id, metodo = 'comprobante', estado = 'pendiente',
+    set id = excluded.id, metodo = 'comprobante', estado = 'pendiente', motivo_rechazo = null,
         comprobante_path = excluded.comprobante_path,
         registrado_en = excluded.registrado_en, sincronizado_en = now()
     where asistencias.estado = 'rechazado'

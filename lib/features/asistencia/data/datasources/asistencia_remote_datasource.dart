@@ -117,8 +117,13 @@ class AsistenciaRemoteDataSource {
     );
   }
 
-  Future<void> cambiarEstado(String id, EstadoAsistencia estado) =>
-      _client.from('asistencias').update({'estado': estado.name}).eq('id', id);
+  Future<void> cambiarEstado(String id, EstadoAsistencia estado, {String? motivo}) => _client
+      .from('asistencias')
+      .update({
+        'estado': estado.name,
+        'motivo_rechazo': estado == EstadoAsistencia.rechazado ? motivo : null,
+      })
+      .eq('id', id);
 
   Future<String> urlFirmada(String path) => _bucket.createSignedUrl(path, 3600);
 }

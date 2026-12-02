@@ -8,6 +8,7 @@ import '../../../charlas/presentation/providers/charlas_providers.dart';
 import '../../domain/entities/asistencia.dart';
 import '../providers/asistencia_providers.dart';
 import 'estado_asistencia_chip.dart';
+import 'motivo_rechazo.dart';
 
 /// Tarjeta de un asistente con acciones del admin: ver comprobante, validar, rechazar.
 /// Se usa en el reporte por charla y en la bandeja "Por revisar".
@@ -19,9 +20,20 @@ class ItemAsistente extends ConsumerWidget {
   /// En la bandeja "Por revisar" se indica a qué charla pertenece el comprobante.
   final bool mostrarCharla;
 
-  Future<void> _cambiarEstado(BuildContext context, WidgetRef ref, EstadoAsistencia estado) async {
+  Future<void> _rechazar(BuildContext context, WidgetRef ref) async {
+    final motivo = await showDialog<String>(context: context, builder: (_) => const _DialogoRechazo());
+    if (motivo == null || !context.mounted) return;
+    await _cambiarEstado(context, ref, EstadoAsistencia.rechazado, motivo: motivo);
+  }
+
+  Future<void> _cambiarEstado(
+    BuildContext context,
+    WidgetRef ref,
+    EstadoAsistencia estado, {
+    String? motivo,
+  }) async {
     try {
-      await cambiarEstadoAsistencia(ref, item.asistencia, estado);
+      await cambiarEstadoAsistencia(ref, item.asistencia, estado, motivo: motivo);
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensajeDeError(e))));
@@ -111,6 +123,8 @@ class ItemAsistente extends ConsumerWidget {
               ),
               trailing: EstadoAsistenciaChip(asistencia: a, compacto: true),
             ),
+            if (a.estado == EstadoAsistencia.rechazado && a.motivoRechazo != null)
+              MotivoRechazo(motivo: a.motivoRechazo!),
             if (esComprobante)
               Wrap(
                 alignment: WrapAlignment.end,
@@ -123,7 +137,7 @@ class ItemAsistente extends ConsumerWidget {
                   ),
                   if (a.estado != EstadoAsistencia.rechazado)
                     TextButton.icon(
-                      onPressed: () => _cambiarEstado(context, ref, EstadoAsistencia.rechazado),
+                      onPressed: () => _rechazar(context, ref),
                       icon: const Icon(Icons.close),
                       label: const Text('Rechazar'),
                       style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
@@ -139,6 +153,82 @@ class ItemAsistente extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Pide al admin el motivo del rechazo (obligatorio), con atajos frecuentes.
+class _DialogoRechazo extends StatefulWidget {
+  const _DialogoRechazo();
+
+  @override
+  State<_DialogoRechazo> createState() => _DialogoRechazoState();
+}
+
+class _DialogoRechazoState extends State<_DialogoRechazo> {
+  static const _frecuentes = [
+    'La imagen no es legible',
+    'El comprobante no corresponde a esta charla',
+    'Falta el nombre o código del estudiante',
+    'Archivo incompleto o dañado',
+  ];
+
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final motivo = _ctrl.text.trim();
+    return AlertDialog(
+      title: const Text('Rechazar comprobante'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('El estudiante verá este motivo y podrá enviar un nuevo comprobante.'),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final f in _frecuentes)
+                  ActionChip(
+                    label: Text(f),
+                    onPressed: () => setState(() => _ctrl.text = f),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _ctrl,
+              autofocus: true,
+              maxLength: 200,
+              maxLines: 3,
+              minLines: 1,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Motivo del rechazo'),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(
+          onPressed: motivo.isEmpty ? null : () => Navigator.pop(context, motivo),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.red.shade700,
+            minimumSize: const Size(0, 40),
+          ),
+          child: const Text('Rechazar'),
+        ),
+      ],
     );
   }
 }
