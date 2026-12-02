@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/formatos.dart';
+import '../../../charlas/presentation/providers/charlas_providers.dart';
+import '../../domain/entities/asistencia.dart';
+import '../providers/asistencia_providers.dart';
+import 'estado_asistencia_chip.dart';
+
+/// Tarjeta de un asistente con acciones del admin: ver comprobante, validar, rechazar.
+/// Se usa en el reporte por charla y en la bandeja "Por revisar".
+class ItemAsistente extends ConsumerWidget {
+  const ItemAsistente({super.key, required this.item, this.mostrarCharla = false});
+
+  final AsistenteCharla item;
+
+  /// En la bandeja "Por revisar" se indica a qué charla pertenece el comprobante.
+  final bool mostrarCharla;
+
+  Future<void> _cambiarEstado(BuildContext context, WidgetRef ref, EstadoAsistencia estado) async {
+    try {
+      await cambiarEstadoAsistencia(ref, item.asistencia, estado);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensajeDeError(e))));
+      }
+    }
+  }
+
+  Future<void> _verComprobante(BuildContext context, WidgetRef ref) async {
+    final path = item.asistencia.comprobantePath;
+    if (path == null) return;
+    try {
+      final url = await ref.read(asistenciaRepositoryProvider).urlComprobante(path);
+      if (!context.mounted) return;
+      if (path.toLowerCase().endsWith('.pdf')) {
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: InteractiveViewer(
+                  child: Image.network(
+                    url,
+                    loadingBuilder: (_, child, progreso) => progreso == null
+                        ? child
+                        : const Padding(padding: EdgeInsets.all(48), child: CircularProgressIndicator()),
+                  ),
+                ),
+              ),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar')),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensajeDeError(e))));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final a = item.asistencia;
+    final esComprobante = a.metodo == MetodoAsistencia.comprobante;
+    final charla = mostrarCharla ? ref.watch(charlaPorIdProvider(a.charlaId)) : null;
+    final tema = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (mostrarCharla)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                child: Row(
+                  children: [
+                    Icon(Icons.event_note, size: 16, color: tema.colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        charla?.titulo ?? a.charlaId,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.labelLarge?.copyWith(color: tema.colorScheme.primary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ListTile(
+              leading: CircleAvatar(child: Icon(esComprobante ? Icons.attach_file : Icons.qr_code_2)),
+              title: Text(item.nombreEstudiante),
+              subtitle: Text(
+                [
+                  if (item.codigoEstudiante != null) item.codigoEstudiante!,
+                  formatoFechaHora(a.registradoEn),
+                  esComprobante ? 'Comprobante' : 'QR',
+                ].join(' · '),
+              ),
+              trailing: EstadoAsistenciaChip(asistencia: a, compacto: true),
+            ),
+            if (esComprobante)
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _verComprobante(context, ref),
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('Ver'),
+                  ),
+                  if (a.estado != EstadoAsistencia.rechazado)
+                    TextButton.icon(
+                      onPressed: () => _cambiarEstado(context, ref, EstadoAsistencia.rechazado),
+                      icon: const Icon(Icons.close),
+                      label: const Text('Rechazar'),
+                      style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+                    ),
+                  if (a.estado != EstadoAsistencia.validado)
+                    FilledButton.tonalIcon(
+                      onPressed: () => _cambiarEstado(context, ref, EstadoAsistencia.validado),
+                      icon: const Icon(Icons.check),
+                      label: const Text('Validar'),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
