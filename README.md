@@ -18,7 +18,8 @@ Aplicación móvil en Flutter (Android/iOS) para registrar la asistencia de los 
 | Crear, modificar y visualizar charlas | Botón **Nueva charla** · detalle → ✏️ |
 | **Carga masiva por CSV**: desde un archivo del teléfono o desde el `charlas_cc_unsaac.csv` incluido | Ícono ⬆️ de la barra superior |
 | **QR dinámico**: firmado con HMAC-SHA256 y regenerado cada 30 s | Detalle → *Mostrar QR de asistencia* |
-| Reporte de asistentes y **validación de comprobantes** (ver foto/PDF, validar o rechazar) | Detalle → *Asistentes y comprobantes* |
+| Reporte de asistentes y **validación de comprobantes** (ver foto/PDF, validar o rechazar **indicando el motivo**) | Detalle → *Asistentes y comprobantes* |
+| **Exportar reporte** de asistentes a CSV (se abre en Excel) | *Asistentes* → ícono ⬇️ |
 | Bandeja **Por revisar**: todos los comprobantes pendientes de todas las charlas, con contador que se actualiza en tiempo real | Ícono 🔔 de la barra superior |
 
 ### Estudiante
@@ -28,7 +29,8 @@ Aplicación móvil en Flutter (Android/iOS) para registrar la asistencia de los 
 | Catálogo con búsqueda y **filtros por fecha, área y ponente** | Pestaña *Charlas* |
 | Marcar asistencia **escaneando el QR** con la cámara | Botón *Escanear QR* |
 | Marcar asistencia **subiendo una foto o un PDF** (contingencia) | Detalle → *Subir comprobante* |
-| **Historial**: horas acumuladas y estado de cada asistencia (validado / en revisión / rechazado / sin sincronizar) | Pestaña *Historial* |
+| **Historial**: horas acumuladas y estado de cada asistencia (validado / en revisión / rechazado / sin sincronizar), con el **motivo** si fue rechazada | Pestaña *Historial* |
+| **Certificado de participación en PDF** de cada charla validada (con código de verificación; se genera sin Internet) | *Historial* → **Certificado** |
 
 ### Offline first
 - El catálogo se precarga desde `assets/charlas_cc_unsaac.csv` en SQLite al primer arranque, así que funciona sin red desde el primer uso.
@@ -102,6 +104,8 @@ El secreto nunca llega al teléfono del estudiante. Una foto del QR compartida p
 | `crypto` | HMAC-SHA256 |
 | `image_picker`, `file_picker` | Foto o PDF de comprobante; importar CSV |
 | `url_launcher` | Abrir comprobantes PDF |
+| `pdf` | Certificados de participación |
+| `flutter_launcher_icons` (dev) | Ícono de la app en Android, iOS y web |
 | `intl`, `flutter_localizations` | Fechas y textos en español |
 | `uuid` | IDs generados en el dispositivo (sincronización idempotente) |
 
@@ -116,7 +120,7 @@ El secreto nunca llega al teléfono del estudiante. Una foto del QR compartida p
 
 ### 1. Crear el backend en Supabase
 1. Crea un proyecto nuevo en Supabase.
-2. Ve a **SQL Editor → New query**, pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**.
+2. Ve a **SQL Editor → New query**, pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**. El script se puede volver a ejecutar sin perder datos: así se aplican las actualizaciones del esquema.
 3. En **Authentication → Sign In / Providers → Email**, desactiva **Confirm email**. Los correos `@unsaac.edu.pe` generados a partir del código no reciben mensajes.
 4. Crea el administrador:
    - En **Authentication → Users → Add user → Create new user**, ingresa un correo (p. ej. `docente@unsaac.edu.pe`) y una contraseña, y marca *Auto Confirm User*.

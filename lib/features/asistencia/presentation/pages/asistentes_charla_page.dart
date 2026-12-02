@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/descargas.dart';
+import '../../../charlas/domain/entities/charla.dart';
 import '../../../charlas/presentation/providers/charlas_providers.dart';
+import '../../data/services/reporte_asistentes_csv.dart';
 import '../../domain/entities/asistencia.dart';
 import '../providers/asistencia_providers.dart';
 import '../widgets/item_asistente.dart';
@@ -11,6 +14,22 @@ import '../widgets/item_asistente.dart';
 class AsistentesCharlaPage extends ConsumerWidget {
   const AsistentesCharlaPage({super.key, required this.charlaId});
   final String charlaId;
+
+  Future<void> _exportar(BuildContext context, Charla? charla, List<AsistenteCharla> lista) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final guardado = await guardarArchivo(
+        nombre: ReporteAsistentesCsv.nombreArchivo(charla, charlaId),
+        bytes: ReporteAsistentesCsv.bytes(lista),
+        mimeType: 'text/csv',
+      );
+      if (guardado) {
+        messenger.showSnackBar(SnackBar(content: Text('Reporte exportado (${lista.length} asistente(s))')));
+      }
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('No se pudo exportar: ${mensajeDeError(e)}')));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,6 +41,16 @@ class AsistentesCharlaPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Asistentes'),
+        actions: [
+          IconButton(
+            tooltip: 'Exportar reporte CSV',
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: switch (asistentes.value) {
+              final lista? when lista.isNotEmpty => () => _exportar(context, charla, lista),
+              _ => null,
+            },
+          ),
+        ],
         bottom: charla == null
             ? null
             : PreferredSize(
